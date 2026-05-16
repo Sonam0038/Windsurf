@@ -56,7 +56,7 @@ const Hero = () => {
         </div>
 
         {/* Floating elements */}
-        <div className="absolute top-10 left-10 animate-bounce">
+        {/* <div className="absolute top-10 left-10 animate-bounce">
           <span className="text-4xl">💄</span>
         </div>
         <div className="absolute top-20 right-20 animate-bounce" style={{ animationDelay: '0.5s' }}>
@@ -67,7 +67,7 @@ const Hero = () => {
         </div>
         <div className="absolute bottom-10 right-10 animate-bounce" style={{ animationDelay: '1.5s' }}>
           <span className="text-4xl">✨</span>
-        </div>
+        </div> */}
       </div>
     </div>
   )

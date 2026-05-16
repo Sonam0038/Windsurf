@@ -1,180 +1,114 @@
 import { useState, useEffect } from 'react'
+import './Products.css'
+
+const FALLBACK_IMG = 'https://via.placeholder.com/300x300/f5f0eb/888?text=No+Image'
+const PRODUCT_TYPES = ['lipstick', 'foundation', 'blush', 'bronzer', 'eyebrow', 'eyeliner', 'eyeshadow', 'mascara', 'lip_liner', 'nail_polish']
+const TYPE_LABELS = { lipstick: 'Lipstick', foundation: 'Foundation', blush: 'Blush', bronzer: 'Bronzer', eyebrow: 'Brow', eyeliner: 'Eyeliner', eyeshadow: 'Eyeshadow', mascara: 'Mascara', lip_liner: 'Lip Liner', nail_polish: 'Nail Polish' }
 
 const Products = () => {
-  const [cart, setCart] = useState([])
+  const [products, setProducts] = useState([])
+  const [filtered, setFiltered] = useState([])
+  const [activeType, setActiveType] = useState('')
+  const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    const savedCart = localStorage.getItem('cart')
-    if (savedCart) {
-      setCart(JSON.parse(savedCart))
-    }
+    fetch('https://makeup-api.herokuapp.com/api/v1/products.json')
+      .then(res => res.json())
+      .then(data => {
+        const valid = data.filter(p => p.name)
+        setProducts(valid)
+        setFiltered(valid.slice(0, 60))
+        setLoading(false)
+      })
+      .catch(() => {
+        setError('Failed to load products. Please try again.')
+        setLoading(false)
+      })
   }, [])
 
-  const saveCartToLocalStorage = (updatedCart) => {
-    localStorage.setItem('cart', JSON.stringify(updatedCart))
-    setCart(updatedCart)
-  }
+  useEffect(() => {
+    let list = products
+    if (activeType) list = list.filter(p => p.product_type === activeType)
+    if (search) list = list.filter(p =>
+      (p.name || '').toLowerCase().includes(search.toLowerCase()) ||
+      (p.brand || '').toLowerCase().includes(search.toLowerCase())
+    )
+    setFiltered(list.slice(0, 60))
+  }, [activeType, search, products])
 
-  const cosmeticProducts = [
-    {
-      id: 1,
-      name: "Luxury Face Serum",
-      description: "Advanced anti-aging serum with vitamin C and hyaluronic acid for radiant, youthful skin",
-      price: 89.99,
-      image: "https://images.unsplash.com/photo-1570172619644-dfd8ed536e39?w=300&h=300&fit=crop",
-      category: "Skincare"
-    },
-    {
-      id: 2,
-      name: "Hydrating Moisturizer",
-      description: "24-hour moisture lock with natural botanicals and SPF 30 protection",
-      price: 45.99,
-      image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=300&h=300&fit=crop",
-      category: "Skincare"
-    },
-    {
-      id: 3,
-      name: "Professional Mascara Set",
-      description: "Volume and length mascara duo with waterproof formula for all-day wear",
-      price: 32.99,
-      image: "https://images.unsplash.com/photo-1596462502278-27d695538a50?w=300&h=300&fit=crop",
-      category: "Makeup"
-    },
-    {
-      id: 4,
-      name: "Lipstick Collection",
-      description: "Premium matte lipstick set with 6 stunning shades for any occasion",
-      price: 58.99,
-      image: "https://images.unsplash.com/photo-1586495777744-4413f9b5d2f7?w=300&h=300&fit=crop",
-      category: "Makeup"
-    },
-    {
-      id: 5,
-      name: "Gentle Cleansing Oil",
-      description: "Deep cleansing oil that removes makeup and impurities without stripping natural oils",
-      price: 38.99,
-      image: "https://images.unsplash.com/photo-1571781926291-c477bba886f1?w=300&h=300&fit=crop",
-      category: "Skincare"
-    },
-    {
-      id: 6,
-      name: "Eye Shadow Palette",
-      description: "12-color professional palette with matte and shimmer finishes for endless looks",
-      price: 42.99,
-      image: "https://images.unsplash.com/photo-1596462502278-27d695538a50?w=300&h=300&fit=crop",
-      category: "Makeup"
-    },
-    {
-      id: 7,
-      name: "Face Primer",
-      description: "Silky smooth primer that creates the perfect canvas for flawless makeup application",
-      price: 35.99,
-      image: "https://images.unsplash.com/photo-1596462502278-27d695538a50?w=300&h=300&fit=crop",
-      category: "Makeup"
-    },
-    {
-      id: 8,
-      name: "Body Butter Cream",
-      description: "Rich, nourishing body butter with shea butter and essential oils for soft skin",
-      price: 28.99,
-      image: "https://images.unsplash.com/photo-1570172619644-dfd8ed536e39?w=300&h=300&fit=crop",
-      category: "Body Care"
-    },
-    {
-      id: 9,
-      name: "Anti-Aging Night Cream",
-      description: "Retinol-enriched night cream that works while you sleep for rejuvenated morning skin",
-      price: 67.99,
-      image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=300&h=300&fit=crop",
-      category: "Skincare"
-    },
-    {
-      id: 10,
-      name: "Foundation Set",
-      description: "Complete foundation set with multiple shades and applicator for perfect coverage",
-      price: 52.99,
-      image: "https://images.unsplash.com/photo-1596462502278-27d695538a50?w=300&h=300&fit=crop",
-      category: "Makeup"
-    },
-    {
-      id: 11,
-      name: "Exfoliating Face Scrub",
-      description: "Gentle exfoliating scrub with natural ingredients for smooth, glowing skin",
-      price: 24.99,
-      image: "https://images.unsplash.com/photo-1571781926291-c477bba886f1?w=300&h=300&fit=crop",
-      category: "Skincare"
-    },
-    {
-      id: 12,
-      name: "Luxury Bath Bombs",
-      description: "Set of 6 artisanal bath bombs with essential oils for a spa-like experience",
-      price: 31.99,
-      image: "https://images.unsplash.com/photo-1570172619644-dfd8ed536e39?w=300&h=300&fit=crop",
-      category: "Body Care"
-    }
-  ]
-
-  const addToCart = (product) => {
-    const existingItem = cart.find(item => item.id === product.id)
-    let updatedCart
-    
-    if (existingItem) {
-      updatedCart = cart.map(item => 
-        item.id === product.id 
-          ? { ...item, quantity: (item.quantity || 1) + 1 }
-          : item
-      )
-    } else {
-      updatedCart = [...cart, { ...product, quantity: 1 }]
-    }
-    
-    saveCartToLocalStorage(updatedCart)
-    alert(`${product.name} added to cart!`)
-  }
-
-  const categories = [...new Set(cosmeticProducts.map(product => product.category))]
+  const imgSrc = (p) => (p.image_link?.startsWith('http') ? p.image_link : FALLBACK_IMG)
+  const fmtPrice = (price) => (parseFloat(price) ? `$${parseFloat(price).toFixed(2)}` : 'N/A')
 
   return (
     <div className="products-page">
+
+      {/* Header */}
       <div className="products-header">
-        <h1>Beauty & Cosmetics</h1>
-        <p>Discover our premium collection of beauty products</p>
+        <h1>Beauty Edit</h1>
+        <p>Curated cosmetic collection</p>
+        <input
+          type="text"
+          placeholder="Search products or brands…"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="search-input"
+        />
       </div>
 
-      <div className="category-filter">
-        <button className="filter-btn active">All</button>
-        {categories.map(category => (
-          <button key={category} className="filter-btn">{category}</button>
+      {/* Filter Tabs */}
+      <div className="filter-row">
+        <button className={`filter-btn ${activeType === '' ? 'active' : ''}`} onClick={() => setActiveType('')}>All</button>
+        {PRODUCT_TYPES.map(t => (
+          <button key={t} className={`filter-btn ${activeType === t ? 'active' : ''}`} onClick={() => setActiveType(t)}>
+            {TYPE_LABELS[t]}
+          </button>
         ))}
       </div>
 
+      {/* State */}
+      {loading && <div className="status">Loading products…</div>}
+      {error && <div className="status error">{error}</div>}
+      {!loading && filtered.length === 0 && <div className="status">No products found.</div>}
+
+      {/* Grid */}
       <div className="products-grid">
-        {cosmeticProducts.map(product => (
-          <div key={product.id} className="product-card">
-            <div className="product-image">
-              <img src={product.image} alt={product.name} />
-              <span className="product-category">{product.category}</span>
+        {filtered.map(product => (
+          <div className="product-card" key={product.id} onClick={() => setSelected(product)}>
+            <div className="card-img">
+              <img src={imgSrc(product)} alt={product.name} onError={e => (e.target.src = FALLBACK_IMG)} />
             </div>
-            <div className="product-info">
-              <h3 className="product-name">{product.name}</h3>
-              <p className="product-description">{product.description}</p>
-              <div className="product-footer">
-                <span className="product-price">${product.price}</span>
-                <button 
-                  className="add-to-cart-btn"
-                  onClick={() => addToCart(product)}
-                >
-                  Add to Cart
-                </button>
-              </div>
+            <span className="card-brand">{product.brand || '—'}</span>
+            <h3 className="card-name">{product.name}</h3>
+            <p className="card-desc">
+              {product.description
+                ? product.description.replace(/<[^>]+>/g, '').slice(0, 80) + '…'
+                : 'No description available.'}
+            </p>
+            <div className="card-footer">
+              <span className="card-price">{fmtPrice(product.price)}</span>
+              {product.rating && <span className="card-rating">★ {parseFloat(product.rating).toFixed(1)}</span>}
             </div>
           </div>
         ))}
       </div>
 
-      {cart.length > 0 && (
-        <div className="cart-summary">
-          <span>Cart: {cart.length} items</span>
+      {/* Modal */}
+      {selected && (
+        <div className="modal-overlay" onClick={() => setSelected(null)}>
+          <div className="modal-box" onClick={e => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setSelected(null)}>✕</button>
+            <img src={imgSrc(selected)} alt={selected.name} onError={e => (e.target.src = FALLBACK_IMG)} className="modal-img" />
+            <p className="modal-brand">{selected.brand}</p>
+            <h2 className="modal-title">{selected.name}</h2>
+            <p className="modal-price">{fmtPrice(selected.price)}</p>
+            <p className="modal-desc">{selected.description?.replace(/<[^>]+>/g, '') || 'No description available.'}</p>
+            {selected.product_link && (
+              <a href={selected.product_link} target="_blank" rel="noreferrer" className="modal-link">View product ↗</a>
+            )}
+          </div>
         </div>
       )}
     </div>

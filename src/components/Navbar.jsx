@@ -26,7 +26,7 @@ const Navbar = () => {
     <nav className="navbar">
       <div className="nav-container">
         <Link to="/" className="nav-logo">
-          🛍️ SonaShop
+           Sona Cosmetic
         </Link>
         
         <ul className="nav-menu">
